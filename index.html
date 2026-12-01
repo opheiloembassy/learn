@@ -31,7 +31,14 @@
     }
 
     html {
+      overflow-x: hidden;
       scroll-behavior: smooth;
+    }
+
+    @media (max-width: 760px), (pointer: coarse) {
+      html {
+        overscroll-behavior: none;
+      }
     }
 
     body {
@@ -41,7 +48,7 @@
       color: var(--text);
       font-family: 'Inter', sans-serif;
       line-height: 1.7;
-      overflow-x: hidden;
+      overflow-wrap: anywhere;
     }
 
     body::before {
@@ -131,6 +138,7 @@
       align-items: center;
       position: relative;
       padding: 36px 0 80px;
+      overflow-x: clip;
     }
 
     .hero::after {
@@ -347,6 +355,7 @@
       position: absolute;
       left: 22px;
       bottom: 20px;
+      max-width: calc(100% - 44px);
       z-index: 3;
       padding: 10px 14px;
       border-radius: 999px;
@@ -552,7 +561,7 @@
       .two-col,
       .embassy-grid,
       .steps-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .steps-grid .step {
@@ -606,7 +615,7 @@
       }
 
       .embassy-card-inner {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .embassy-logo-wrap {
@@ -615,6 +624,12 @@
 
       .hero-actions {
         gap: 12px;
+      }
+
+      .hero-actions .button {
+        min-width: 0;
+        max-width: 100%;
+        text-align: center;
       }
     }
   </style>
