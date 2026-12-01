@@ -330,6 +330,10 @@
       object-fit: cover;
     }
 
+    .hero-slide img.hero-portrait {
+      object-position: center 35%;
+    }
+
     .hero-slideshow-overlay {
       position: absolute;
       inset: 0;
@@ -467,6 +471,12 @@
       justify-content: center;
       align-items: flex-start;
       padding-top: 8px;
+    }
+
+    .embassy-logo-wrap[href]:focus-visible {
+      outline: 2px solid var(--silver-bright);
+      outline-offset: 4px;
+      border-radius: 6px;
     }
 
     .embassy-logo {
@@ -649,20 +659,24 @@
 
           <div class="hero-slideshow">
             <div class="hero-slide active"><img src="images/1.svg" alt="Slideshow image 1"></div>
-            <div class="hero-slide"><img src="images/10.svg" alt="Slideshow image 10"></div>
-            <div class="hero-slide"><img src="images/11.svg" alt="Slideshow image 11"></div>
-            <div class="hero-slide"><img src="images/12.svg" alt="Slideshow image 12"></div>
-            <div class="hero-slide"><img src="images/13.svg" alt="Slideshow image 13"></div>
-            <div class="hero-slide"><img src="images/14.svg" alt="Slideshow image 14"></div>
-            <div class="hero-slide"><img src="images/15.svg" alt="Slideshow image 15"></div>
-            <div class="hero-slide"><img src="images/16.svg" alt="Slideshow image 16"></div>
-            <div class="hero-slide"><img src="images/17.svg" alt="Slideshow image 17"></div>
-            <div class="hero-slide"><img src="images/18.svg" alt="Slideshow image 18"></div>
-            <div class="hero-slide"><img src="images/19.svg" alt="Slideshow image 19"></div>
-            <div class="hero-slide"><img src="images/20.svg" alt="Slideshow image 20"></div>
-            <div class="hero-slide"><img src="images/21.svg" alt="Slideshow image 21"></div>
-            <div class="hero-slide"><img src="images/22.svg" alt="Slideshow image 22"></div>
-            <div class="hero-slide"><img src="images/23.svg" alt="Slideshow image 23"></div>
+            <div class="hero-slide"><img class="hero-portrait" data-src="images/28.png" alt="A couple smiling together indoors"></div>
+            <div class="hero-slide"><img class="hero-portrait" data-src="images/41.png" alt="Two women at a baptism gathering"></div>
+            <div class="hero-slide"><img class="hero-portrait" data-src="images/69.png" alt="Three people standing together in a pool during a baptism"></div>
+            <div class="hero-slide"><img class="hero-portrait" data-src="images/70.png" alt="A group gathered around an outdoor baptism"></div>
+            <div class="hero-slide"><img data-src="images/10.svg" alt="Slideshow image 10"></div>
+            <div class="hero-slide"><img data-src="images/11.svg" alt="Slideshow image 11"></div>
+            <div class="hero-slide"><img data-src="images/12.svg" alt="Slideshow image 12"></div>
+            <div class="hero-slide"><img data-src="images/13.svg" alt="Slideshow image 13"></div>
+            <div class="hero-slide"><img data-src="images/14.svg" alt="Slideshow image 14"></div>
+            <div class="hero-slide"><img data-src="images/15.svg" alt="Slideshow image 15"></div>
+            <div class="hero-slide"><img data-src="images/16.svg" alt="Slideshow image 16"></div>
+            <div class="hero-slide"><img data-src="images/17.svg" alt="Slideshow image 17"></div>
+            <div class="hero-slide"><img data-src="images/18.svg" alt="Slideshow image 18"></div>
+            <div class="hero-slide"><img data-src="images/19.svg" alt="Slideshow image 19"></div>
+            <div class="hero-slide"><img data-src="images/20.svg" alt="Slideshow image 20"></div>
+            <div class="hero-slide"><img data-src="images/21.svg" alt="Slideshow image 21"></div>
+            <div class="hero-slide"><img data-src="images/22.svg" alt="Slideshow image 22"></div>
+            <div class="hero-slide"><img data-src="images/23.svg" alt="Slideshow image 23"></div>
             <div class="hero-slideshow-overlay"></div>
             <div class="hero-slideshow-caption">City Formation</div>
           </div>
@@ -814,9 +828,9 @@
                 Hawkins House equips parents to intentionally build a culture of discipleship within their families through clear, comprehensive pathways. It helps transform the home from a place of routine into a place of formation, where faith is lived, modeled, and multiplied across generations.
               </p>
             </div>
-            <div class="embassy-logo-wrap">
-              <img src="images/Hawkins%20House-2.svg" alt="Hawkins House logo" class="embassy-logo">
-            </div>
+            <a class="embassy-logo-wrap" href="https://hawkinshousecfd.com/">
+              <img src="images/Hawkins%20House-2.svg" alt="Visit Hawkins House" class="embassy-logo" width="104" height="104">
+            </a>
           </div>
         </article>
 
@@ -831,9 +845,9 @@
                 The Rally Point brings together business incubation, innovation, and inspiration within a unique environment shaped around the sport of pickleball. It creates space for visionaries to grow, collaborate, and build ventures that are both economically strong and missionally aligned.
               </p>
             </div>
-            <div class="embassy-logo-wrap">
-              <img src="images/rallypoint.svg" alt="The Rally Point logo" class="embassy-logo">
-            </div>
+            <a class="embassy-logo-wrap" href="https://therallypointorl.com/">
+              <img src="images/rallypoint.svg" alt="Visit The Rally Point" class="embassy-logo" width="104" height="104">
+            </a>
           </div>
         </article>
 
@@ -970,16 +984,36 @@
 
     document.querySelectorAll('.fade-up').forEach((el) => observer.observe(el));
 
-    const slides = document.querySelectorAll('.hero-slide');
+    const slides = Array.from(document.querySelectorAll('.hero-slide'));
     let currentSlide = 0;
 
-    if (slides.length > 1) {
-      setInterval(() => {
+    async function showNextSlide() {
+      const displayTime = new Promise((resolve) => setTimeout(resolve, 3000));
+
+      for (let offset = 1; offset < slides.length; offset += 1) {
+        const index = (currentSlide + offset) % slides.length;
+        const image = slides[index].querySelector('img');
+
+        if (image.dataset.failed) continue;
+        if (!image.hasAttribute('src')) image.src = image.dataset.src;
+
+        try {
+          await image.decode();
+        } catch {
+          image.dataset.failed = 'true';
+          continue;
+        }
+
+        await displayTime;
         slides[currentSlide].classList.remove('active');
-        currentSlide = (currentSlide + 1) % slides.length;
-        slides[currentSlide].classList.add('active');
-      }, 3000);
+        slides[index].classList.add('active');
+        currentSlide = index;
+        showNextSlide();
+        return;
+      }
     }
+
+    if (slides.length > 1) showNextSlide();
   </script>
 </body>
 </html>
